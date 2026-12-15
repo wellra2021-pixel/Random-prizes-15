@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>จับสลาก สุ่มของรางวัล 123 ป้าย</title>
     <style>
-        html, body, div, span, h1, button, img {
+        html, body, div, span, h1, button, img, input, canvas {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -24,20 +24,85 @@
         }
 
         .status-bar {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        /* แถบเช็กชื่อพนักงาน (HR) */
+        .hr-check-bar {
+            background: #ffffff;
+            border: 2px solid #1a73e8;
+            border-radius: 12px;
+            padding: 14px 20px;
+            max-width: 780px;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hr-check-bar label {
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 16px;
+        }
+
+        .hr-check-bar input {
+            padding: 10px 14px;
+            font-size: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            min-width: 280px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .hr-check-bar input:focus {
+            border-color: #1a73e8;
+        }
+
+        .emp-badge {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .emp-badge.ready {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .btn-reload-emp {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
             font-size: 13px;
-            color: #666;
-            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .btn-reload-emp:hover {
+            background-color: #1557b0;
         }
 
         .reset-btn {
             background-color: #dc3545;
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 8px 16px;
             border-radius: 5px;
-            font-size: 16px;
+            font-size: 13px;
             cursor: pointer;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
 
@@ -139,6 +204,22 @@
             justify-content: center;
         }
 
+        .winner-badge {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            right: 3px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 2;
+        }
+
         .modal-overlay {
             display: none;
             position: fixed;
@@ -146,11 +227,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.75);
             z-index: 1000;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 15px;
         }
 
         .modal-overlay.active {
@@ -159,9 +240,9 @@
 
         .modal-box {
             background: #ffffff;
-            padding: 25px;
+            padding: 20px;
             border-radius: 16px;
-            max-width: 380px;
+            max-width: 400px;
             width: 100%;
             text-align: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -174,17 +255,24 @@
         }
 
         .modal-title {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: #333;
-            margin-bottom: 15px;
+            margin-bottom: 4px;
+        }
+
+        .modal-emp-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 12px;
         }
 
         .modal-preview {
             position: relative;
-            width: 220px;
-            height: 220px;
-            margin: 0 auto 20px;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 14px;
             border-radius: 12px;
             overflow: hidden;
             border: 3px solid #1a73e8;
@@ -192,7 +280,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
             color: #1a73e8;
         }
@@ -206,9 +294,50 @@
             object-fit: cover;
         }
 
+        /* กล่องเซ็นลายเซ็นต์ */
+        .sig-section {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .sig-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn-clear-sig {
+            background: #f1f3f4;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-clear-sig:hover {
+            background: #e2e6ea;
+        }
+
+        #sigCanvas {
+            width: 100%;
+            height: 110px;
+            border: 2px dashed #1a73e8;
+            border-radius: 8px;
+            background-color: #fafbfc;
+            touch-action: none; /* ป้องกันหน้าจอเลื่อนเวลาใช้นิ้วเซ็นบนมือถือ/แท็บเล็ต */
+            cursor: crosshair;
+            display: block;
+        }
+
         .modal-buttons {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             justify-content: center;
         }
 
@@ -216,9 +345,9 @@
             background-color: #28a745;
             color: white;
             border: none;
-            padding: 12px 24px;
+            padding: 12px 20px;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             flex: 1;
@@ -232,9 +361,9 @@
             background-color: #6c757d;
             color: white;
             border: none;
-            padding: 12px 20px;
+            padding: 12px 18px;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -248,22 +377,48 @@
 
     <h1>จับสลาก สุ่มของรางวัล 123 ป้าย</h1>
     <div class="status-bar" id="statusBar">กำลังโหลดข้อมูล...</div>
+
+    <!-- แถบเช็กชื่อพนักงานเชื่อมต่อ Google Sheets -->
+    <div class="hr-check-bar">
+        <label for="empInput">👤 เช็กชื่อพนักงาน:</label>
+        <input list="empList" id="empInput" placeholder="พิมพ์รหัส หรือ ชื่อพนักงาน..." autocomplete="off">
+        <datalist id="empList"></datalist>
+        <span id="empStatusBadge" class="emp-badge">⏳ กำลังดึงรายชื่อจาก Sheets...</span>
+        <button class="btn-reload-emp" onclick="fetchEmployees()" title="ดึงรายชื่อล่าสุด">🔄 รีเฟรชรายชื่อ</button>
+    </div>
+
     <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่ (สลับตำแหน่งรูปและของรางวัลใหม่)</button>
 
     <div class="grid-container" id="gridContainer"></div>
 
     <div class="modal-overlay" id="confirmModal">
         <div class="modal-box">
-            <div class="modal-title">ยืนยันที่จะเลือกรูปนี้ใช่ไหม?</div>
+            <div class="modal-title">ยืนยันเลือกรูปและเซ็นชื่อรับสิทธิ์</div>
+            <div class="modal-emp-name" id="modalEmpName"></div>
             <div class="modal-preview" id="modalPreview"></div>
+            
+            <!-- ส่วนเซ็นลายเซ็นต์ -->
+            <div class="sig-section">
+                <div class="sig-header">
+                    <span>✍️ ลงลายเซ็นต์ที่นี่:</span>
+                    <button type="button" class="btn-clear-sig" onclick="clearSignature()">ล้างลายเซ็นต์</button>
+                </div>
+                <canvas id="sigCanvas" width="350" height="110"></canvas>
+            </div>
+
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeConfirmModal()">ยกเลิก</button>
-                <button class="btn-confirm" id="confirmSelectBtn">ยืนยันเลือกรูปนี้</button>
+                <button class="btn-confirm" id="confirmSelectBtn">ยืนยันและเปิดป้าย</button>
             </div>
         </div>
     </div>
 
     <script>
+        // ==========================================
+        // ใส่ลิงก์ Web App URL ที่ได้จาก Google Apps Script ตรงนี้
+        // ==========================================
+        const WEB_APP_URL = "วาง_WEB_APP_URL_ของคุณที่นี่";
+
         const TOTAL_CARDS = 123;
 
         const PRIZE_LIST = [
@@ -284,7 +439,146 @@
         let prizePool = [];
         let openedCards = [];
         let pendingSelection = null;
+        let availableEmployees = [];
 
+        // --- ระบบกระดานเซ็นชื่อ (Canvas Signature) ---
+        const canvas = document.getElementById('sigCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let hasSigned = false;
+
+        ctx.strokeStyle = '#000080'; // สีหมึกปากกาน้ำเงินเข้ม
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            hasSigned = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            e.preventDefault();
+        }
+
+        function endDraw() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('mouseleave', endDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSigned = false;
+        }
+
+        // --- ส่วนเชื่อมต่อ Google Sheets ---
+        async function fetchEmployees() {
+            const badge = document.getElementById('empStatusBadge');
+            badge.className = 'emp-badge';
+            badge.innerText = '⏳ กำลังโหลดรายชื่อ...';
+
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=getEmployees`);
+                availableEmployees = await res.json();
+                const datalist = document.getElementById('empList');
+                datalist.innerHTML = '';
+
+                availableEmployees.forEach(emp => {
+                    const opt = document.createElement('option');
+                    opt.value = `${emp.id} | ${emp.name} (${emp.dept})`;
+                    datalist.appendChild(opt);
+                });
+
+                updateEmpBadge();
+            } catch (err) {
+                console.error(err);
+                badge.innerText = '⚠️ เชื่อมต่อ Sheets ไม่สำเร็จ (ตรวจสอบ URL)';
+            }
+        }
+
+        function getSelectedEmployee() {
+            const val = document.getElementById('empInput').value.trim();
+            return availableEmployees.find(e => `${e.id} | ${e.name} (${e.dept})` === val);
+        }
+
+        function updateEmpBadge() {
+            const emp = getSelectedEmployee();
+            const badge = document.getElementById('empStatusBadge');
+            if (emp) {
+                badge.className = 'emp-badge ready';
+                badge.innerText = `✅ พร้อมเปิดป้าย: ${emp.name}`;
+            } else {
+                badge.className = 'emp-badge';
+                badge.innerText = `🔒 กรุณาเลือกชื่อก่อนเปิดป้าย (เหลือ ${availableEmployees.length} คน)`;
+            }
+        }
+
+        document.getElementById('empInput').addEventListener('input', updateEmpBadge);
+
+        async function sendPrizeToSheet(emp, prizeName, signatureDataUrl) {
+            document.getElementById('empInput').value = '';
+            const badge = document.getElementById('empStatusBadge');
+            badge.className = 'emp-badge';
+            badge.innerText = `⏳ กำลังบันทึกผลและลายเซ็นต์ของ ${emp.name}...`;
+
+            availableEmployees = availableEmployees.filter(e => e.id !== emp.id);
+            const datalist = document.getElementById('empList');
+            datalist.innerHTML = '';
+            availableEmployees.forEach(e => {
+                const opt = document.createElement('option');
+                opt.value = `${e.id} | ${e.name} (${e.dept})`;
+                datalist.appendChild(opt);
+            });
+
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'claimPrize',
+                        empId: emp.id,
+                        empName: emp.name,
+                        prize: prizeName,
+                        signature: signatureDataUrl
+                    })
+                });
+            } catch (err) {
+                console.error('ส่งข้อมูลไม่สำเร็จ:', err);
+            }
+
+            updateEmpBadge();
+        }
+
+        // --- ส่วนระบบเกมเปิดป้ายเดิม ---
         function safeGetItem(key) {
             try { return localStorage.getItem(key); } catch (e) { return null; }
         }
@@ -406,16 +700,33 @@
             }
         }
 
-        // โหลดรูปด้านหลังเฉพาะตอนพลิกป้าย
-        function loadBackPrizeImage(cardBack, prize) {
+        function loadBackPrizeImage(cardBack, prize, winnerName) {
             if (cardBack.dataset.loaded === 'true') return;
             cardBack.dataset.loaded = 'true';
+            
+            if (winnerName) {
+                const winBadge = document.createElement('div');
+                winBadge.className = 'winner-badge';
+                winBadge.innerText = `👤 ${winnerName}`;
+                cardBack.appendChild(winBadge);
+            }
+
             const label = cardBack.querySelector('.prize-label');
             loadImageWithFallback('', prize.file, cardBack, prize.name, label);
         }
 
         function openConfirmModal(cardElement, cardIndex, frontNum) {
-            pendingSelection = { cardElement, cardIndex };
+            const emp = getSelectedEmployee();
+            if (!emp) {
+                alert('⚠️ กรุณาให้ฝ่ายบุคคลเลือกชื่อพนักงานด้านบนก่อนกดเปิดป้ายครับ!');
+                document.getElementById('empInput').focus();
+                return;
+            }
+
+            clearSignature(); // ล้างช่องเซ็นชื่อทุกครั้งที่เปิดหน้าต่างใหม่
+            pendingSelection = { cardElement, cardIndex, emp };
+            document.getElementById('modalEmpName').innerText = `ผู้เปิดป้าย: ${emp.name} (${emp.dept})`;
+            
             const previewContainer = document.getElementById('modalPreview');
             previewContainer.innerText = `รูปที่ ${frontNum}`;
             loadImageWithFallback('', frontNum, previewContainer, `รูปที่ ${frontNum}`);
@@ -430,17 +741,26 @@
 
         document.getElementById('confirmSelectBtn').onclick = function() {
             if (pendingSelection) {
-                const { cardElement, cardIndex } = pendingSelection;
+                if (!hasSigned) {
+                    alert('✍️ กรุณาลงลายเซ็นต์ในช่องกรอบสี่เหลี่ยมก่อนกดยืนยันครับ!');
+                    return;
+                }
+
+                const { cardElement, cardIndex, emp } = pendingSelection;
                 const cardBack = cardElement.querySelector('.card-back');
                 const prize = prizePool[cardIndex] || { file: '', name: 'ไม่พบรางวัล' };
+                const signatureDataUrl = canvas.toDataURL('image/png');
                 
-                loadBackPrizeImage(cardBack, prize);
+                loadBackPrizeImage(cardBack, prize, emp.name);
                 playFlipSound();
                 cardElement.classList.add('flipped', 'disabled');
                 
-                openedCards.push(cardIndex);
+                openedCards.push({ index: cardIndex, winner: emp.name });
                 safeSetItem('openedCards_113', JSON.stringify(openedCards));
                 updateStatusBar();
+
+                // ส่งข้อมูล + รูปภาพลายเซ็นต์เข้า Google Sheets
+                sendPrizeToSheet(emp, prize.name, signatureDataUrl);
                 
                 closeConfirmModal();
             }
@@ -466,7 +786,10 @@
             for (let i = 0; i < TOTAL_CARDS; i++) {
                 const frontNum = frontOrder[i];
                 const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
-                const isOpened = openedCards.includes(i);
+                
+                const openedObj = openedCards.find(item => (typeof item === 'object' ? item.index === i : item === i));
+                const isOpened = Boolean(openedObj);
+                const winnerName = (openedObj && typeof openedObj === 'object') ? openedObj.winner : '';
 
                 const card = document.createElement('div');
                 card.className = isOpened ? 'card flipped disabled' : 'card';
@@ -493,9 +816,8 @@
                 label.innerText = prize.name;
                 cardBack.appendChild(label);
 
-                // โหลดรูปด้านหลังเฉพาะป้ายที่เคยเปิดค้างไว้แล้วเท่านั้น
                 if (isOpened) {
-                    loadBackPrizeImage(cardBack, prize);
+                    loadBackPrizeImage(cardBack, prize, winnerName);
                 }
 
                 cardInner.appendChild(cardFront);
@@ -511,6 +833,7 @@
 
         initGame();
         createBoard();
+        fetchEmployees();
     </script>
 </body>
 </html>
