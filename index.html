@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>จับสลาก สุ่มของรางวัล 123 ป้าย</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <!-- Signature Pad สำหรับเซ็นชื่อบน iPad -->
   <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
@@ -17,19 +15,16 @@
     .header h1 { margin: 0; color: #1d4ed8; font-size: 26px; }
     .header .subtitle { color: #64748b; font-size: 15px; margin-top: 4px; }
 
-    /* แถบสลับโหมดด้านบน */
     .mode-nav { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .mode-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; color: #475569; font-size: 13px; cursor: pointer; text-decoration: none; }
     .mode-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 600; }
 
-    /* กล่องควบคุมหลัก */
     .control-box { max-width: 720px; margin: 0 auto 20px auto; background: #fff; border: 2px solid #3b82f6; border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #1e3a8a; font-size: 16px; }
     input[type="text"], select { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
     input[type="text"]:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
 
-    /* กล่องเซ็นชื่อ (iPad 1) */
     .sig-wrapper { border: 2px dashed #94a3b8; border-radius: 10px; background: #f8fafc; position: relative; touch-action: none; }
     #signature-pad { width: 100%; height: 180px; display: block; border-radius: 8px; }
     .sig-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
@@ -40,7 +35,6 @@
     .btn-secondary { background: #e2e8f0; color: #334155; padding: 8px 14px; font-size: 14px; }
     .btn-danger { background: #e11d48; color: #fff; display: block; margin: 0 auto 20px auto; }
 
-    /* แถบคิวรอเปิดป้าย (iPad 2) */
     .queue-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .queue-chip { padding: 10px 16px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-weight: 600; font-size: 15px; transition: 0.15s; }
     .queue-chip.selected { background: #fef3c7; border-color: #f59e0b; color: #92400e; box-shadow: 0 2px 8px rgba(245,158,11,0.3); }
@@ -48,20 +42,17 @@
     .status-locked { background: #fee2e2; color: #b91c1c; }
     .status-ready { background: #dcfce7; color: #15803d; }
 
-    /* ตารางป้ายรางวัล 123 ป้าย */
     .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 10px; max-width: 1400px; margin: 0 auto; }
     .card { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; cursor: pointer; border: 2px solid #e2e8f0; background: #cbd5e1; transition: transform 0.15s; user-select: none; }
     .card:hover:not(.opened) { transform: scale(1.03); border-color: #3b82f6; }
     .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-num { position: absolute; top: 4px; left: 6px; background: rgba(0,0,0,0.55); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 6px; }
 
-    /* สไตล์เมื่อป้ายถูกเปิดแล้ว */
     .card.opened { border: 3px solid #f59e0b; cursor: default; }
     .card.opened img { filter: brightness(0.78); }
     .winner-badge { position: absolute; top: 6px; left: 4px; right: 4px; background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 11px; padding: 3px 5px; border-radius: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prize-badge { position: absolute; bottom: 0; left: 0; right: 0; background: #f59e0b; color: #1e293b; font-weight: 700; font-size: 12px; padding: 4px; text-align: center; line-height: 1.2; }
 
-    /* Popup แจ้งรางวัลใหญ่ */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
     .modal-box { background: #fff; border-radius: 16px; padding: 28px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: popIn 0.25s ease; }
     @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -74,14 +65,13 @@
     <div class="subtitle" id="header-stats">กำลังเชื่อมต่อฐานข้อมูล Real-time...</div>
   </div>
 
-  <!-- ปุ่มสลับโหมด -->
   <div class="mode-nav">
     <a href="?mode=checkin" class="mode-btn" id="nav-checkin">1. จุดเช็คชื่อ + เซ็นรับ (iPad 1)</a>
     <a href="?mode=draw" class="mode-btn" id="nav-draw">2. จุดสุ่มเปิดป้าย (iPad 2)</a>
     <a href="?mode=admin" class="mode-btn" id="nav-admin">ผู้ดูแลระบบ</a>
   </div>
 
-  <!-- ================= โหมดที่ 1: iPad เครื่องที่ 1 (เช็คชื่อ + เซ็นรับ) ================= -->
+  <!-- โหมดที่ 1: iPad เครื่องที่ 1 (เช็คชื่อ + เซ็นรับ) -->
   <div id="section-checkin" class="control-box" style="display:none;">
     <div class="form-group">
       <label>👤 1. ค้นหาและเลือกชื่อพนักงาน:</label>
@@ -105,7 +95,7 @@
     </button>
   </div>
 
-  <!-- ================= โหมดที่ 2: iPad เครื่องที่ 2 (รับคิว + สุ่มเปิดป้าย) ================= -->
+  <!-- โหมดที่ 2: iPad เครื่องที่ 2 (รับคิว + สุ่มเปิดป้าย) -->
   <div id="section-draw" class="control-box" style="display:none;">
     <div class="form-group" style="margin-bottom:0;">
       <label>🚶‍♂️ คิวพนักงานที่เช็คชื่อแล้ว (คลิกเลือกชื่อที่ยืนอยู่หน้าจอ):</label>
@@ -141,10 +131,7 @@
   </div>
 
 <script>
-  // =========================================================================
-  // 1. ตั้งค่าการเชื่อมต่อ (ใส่ firebaseConfig ให้แล้ว เหลือใส่ WEB_APP_URL จุดเดียว)
-  // =========================================================================
-  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzywP4Ibptv4Iliyzd8X1URQccdpu6IOJsNdjxBiP17ACxB2NpHc_WLsqRQoNru-BNeag/exec"; // ลิงก์ลงท้ายด้วย /exec จาก Apps Script
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzywP4Ibptv4Iliyzd8X1URQccdpu6IOJsNdjxBiP17ACxB2NpHc_WLsqRQoNru-BNeag/exec";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCL1hiMQcsYPMCTLZj6DdxbduL1DMQvsKo",
@@ -157,13 +144,9 @@
     measurementId: "G-JG03CFREGD"
   };
 
-  // เริ่มต้น Firebase
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
-  // =========================================================================
-  // 2. รายการของรางวัลและรูปภาพ 123 ป้าย
-  // =========================================================================
   const TOTAL_CARDS = 123;
   const PRIZES_POOL = Array.from({ length: TOTAL_CARDS }, (_, i) => `ของรางวัลพิเศษ ชิ้นที่ ${i + 1}`);
   const COVER_IMAGES = [
@@ -172,9 +155,6 @@
     "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&q=80"
   ];
 
-  // =========================================================================
-  // 3. ตรวจสอบโหมดการทำงานจาก URL (?mode=checkin | ?mode=draw | ?mode=admin)
-  // =========================================================================
   const urlParams = new URLSearchParams(window.location.search);
   const currentMode = urlParams.get('mode') || 'draw';
 
@@ -184,7 +164,6 @@
   let signaturePad = null;
   let isProcessing = false;
 
-  // รันทันทีเมื่อโหลดหน้าเว็บเสร็จ
   document.addEventListener("DOMContentLoaded", function() {
     setupUIByMode();
     listenFirebaseData();
@@ -209,9 +188,6 @@
     }
   }
 
-  // =========================================================================
-  // 4. ระบบดักฟังข้อมูล Real-time จาก Firebase
-  // =========================================================================
   function listenFirebaseData() {
     db.ref('employees').on('value', (snapshot) => {
       allEmployees = snapshot.val() || {};
@@ -246,9 +222,6 @@
     }
   }
 
-  // =========================================================================
-  // 5. ฟังก์ชันสำหรับ iPad เครื่องที่ 1 (เช็คชื่อ + เซ็นรับ)
-  // =========================================================================
   function initSignaturePad() {
     const canvas = document.getElementById('signature-pad');
     if (!canvas) return;
@@ -327,9 +300,6 @@
     }
   }
 
-  // =========================================================================
-  // 6. ฟังก์ชันสำหรับ iPad เครื่องที่ 2 (รับคิว + สุ่มเปิดป้าย)
-  // =========================================================================
   function renderQueueChips() {
     const container = document.getElementById('queue-container');
     const queuedList = Object.entries(allEmployees)
@@ -438,4 +408,49 @@
       }
 
       document.getElementById('modal-emp-name').innerText = emp.name;
-      document.
+      document.getElementById('modal-prize-name').innerText = card.prize;
+      document.getElementById('result-modal').style.display = 'flex';
+      selectedQueueEmp = null;
+
+    } catch (err) {
+      alert("เกิดข้อผิดพลาดในการบันทึก: " + err.message);
+    } finally {
+      isProcessing = false;
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('result-modal').style.display = 'none';
+  }
+
+  function initializeCardsInFirebase() {
+    const shuffledPrizes = [...PRIZES_POOL].sort(() => Math.random() - 0.5);
+    const newCards = {};
+    for (let i = 1; i <= TOTAL_CARDS; i++) {
+      newCards['card_' + i] = {
+        index: i,
+        image: COVER_IMAGES[(i - 1) % COVER_IMAGES.length],
+        prize: shuffledPrizes[i - 1],
+        opened: false,
+        winnerName: ""
+      };
+    }
+    db.ref('cards').set(newCards);
+  }
+
+  function resetAllGame() {
+    if (!confirm("⚠️ ยืนยันการเริ่มเกมใหม่?\nข้อมูลการเช็คชื่อ ลายเซ็น และของรางวัลทั้งหมดจะถูกล้างและสุ่มป้ายใหม่ทั้งหมด!")) return;
+    
+    initializeCardsInFirebase();
+    if (WEB_APP_URL.startsWith("http")) {
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify({ action: 'resetAll' })
+      });
+    }
+    alert("รีเซ็ตระบบและสลับป้ายรางวัลใหม่เรียบร้อยแล้ว!");
+  }
+</script>
+</body>
+</html>
