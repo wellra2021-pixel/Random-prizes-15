@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>จับสลาก สุ่มของรางวัล 123 ป้าย</title>
-    <!-- Firebase SDK (Compat Version สำหรับ HTML ไฟล์เดียว) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
     <style>
         html, body, div, span, h1, button, img, input {
             box-sizing: border-box;
@@ -24,7 +20,7 @@
 
         h1 {
             color: #1a73e8;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .status-bar {
@@ -32,23 +28,6 @@
             color: #555;
             margin-bottom: 12px;
             font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .sync-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: #ccc;
-        }
-
-        .sync-dot.online {
-            background-color: #28a745;
-            box-shadow: 0 0 6px #28a745;
         }
 
         /* แถบเช็กชื่อพนักงาน (HR) */
@@ -431,10 +410,7 @@
 <body>
 
     <h1>จับสลาก สุ่มของรางวัล 123 ป้าย</h1>
-    <div class="status-bar">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="statusBar">กำลังเชื่อมต่อ Firebase...</span>
-    </div>
+    <div class="status-bar" id="statusBar">กำลังโหลดข้อมูล...</div>
 
     <!-- แถบเช็กชื่อพนักงานแบบ Dropdown + พิมพ์ค้นหาได้ -->
     <div class="hr-check-bar">
@@ -470,29 +446,9 @@
 
     <script>
         // ==========================================
-        // 1. ตั้งค่า Google Apps Script URL
+        // ใส่ลิงก์ Web App URL ที่ได้จาก Google Apps Script ตรงนี้
         // ==========================================
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzywP4Ibptv4Iliyzd8X1URQccdpu6IOJsNdjxBiP17ACxB2NpHc_WLsqRQoNru-BNeag/exec";
-
-        // ==========================================
-        // 2. ตั้งค่า Firebase Config (นำค่าจาก Project Settings ของคุณมาวางแทนที่ตรงนี้)
-        // ==========================================
-        const firebaseConfig = {
-            const firebaseConfig = {
-            apiKey: "AIzaSyCL1hiMQcsYPMCTLZj6DdxbduL1DMQvsKo",
-            authDomain: "random-prizes-15.firebaseapp.com",
-            databaseURL: "https://random-prizes-15-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "random-prizes-15",
-            storageBucket: "random-prizes-15.firebasestorage.app",
-            messagingSenderId: "1085106190328",
-            appId: "1:1085106190328:web:60761568bf53f3abfcc80d",
-            measurementId: "G-JG03CFREGD"
-        };
-
-        // เริ่มต้นเชื่อมต่อ Firebase
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        const gameRef = db.ref('prizeGame123');
 
         const TOTAL_CARDS = 123;
 
@@ -512,21 +468,10 @@
 
         let frontOrder = [];
         let prizePool = [];
-        let openedMap = {}; // เก็บข้อมูลป้ายที่เปิดแล้วแบบ Object: { "0": { winner: "ชื่อ", empId: "1" } }
-        let boardRendered = false;
+        let openedCards = [];
         let pendingSelection = null;
         let availableEmployees = [];
         let selectedEmployee = null;
-
-        // ตรวจสอบสถานะการเชื่อมต่อ Firebase Real-time
-        db.ref('.info/connected').on('value', (snap) => {
-            const dot = document.getElementById('syncDot');
-            if (snap.val() === true) {
-                dot.classList.add('online');
-            } else {
-                dot.classList.remove('online');
-            }
-        });
 
         // --- ระบบ Searchable Dropdown ---
         const searchInput = document.getElementById('empSearchInput');
@@ -596,7 +541,7 @@
                 updateEmpBadge();
             } catch (err) {
                 console.error(err);
-                badge.innerText = '⚠️ เชื่อมต่อ Sheets ไม่สำเร็จ';
+                badge.innerText = '⚠️ เชื่อมต่อ Sheets ไม่สำเร็จ (ตรวจสอบ URL)';
             }
         }
 
@@ -619,6 +564,7 @@
             badge.className = 'emp-badge';
             badge.innerText = `⏳ กำลังบันทึกผลของ ${emp.name}...`;
 
+            // ตัดชื่อพนักงานที่เปิดแล้วออกจากรายการทันที
             availableEmployees = availableEmployees.filter(e => e.id !== emp.id);
             renderDropdownList('');
 
@@ -641,7 +587,19 @@
             updateEmpBadge();
         }
 
-        // --- ระบบสุ่มข้อมูลและซิงค์ Firebase Real-time ---
+        // --- ส่วนระบบเกมเปิดป้ายเดิม ---
+        function safeGetItem(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function safeSetItem(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        function safeRemoveItem(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
         function shuffleArray(array) {
             const arr = [...array];
             for (let i = arr.length - 1; i > 0; i--) {
@@ -651,9 +609,9 @@
             return arr;
         }
 
-        function createNewFirebaseGame() {
+        function generateFreshData(signature) {
             const numbers = Array.from({length: TOTAL_CARDS}, (_, i) => i + 1);
-            const newFrontOrder = shuffleArray(numbers);
+            frontOrder = shuffleArray(numbers);
 
             let expandedPrizes = [];
             PRIZE_LIST.forEach(item => {
@@ -661,52 +619,49 @@
                     expandedPrizes.push({ file: item.file, name: item.name });
                 }
             });
-            const newPrizePool = shuffleArray(expandedPrizes);
+            prizePool = shuffleArray(expandedPrizes);
+            openedCards = [];
 
-            // บันทึกชุดข้อมูลใหม่ขึ้น Firebase เพื่อให้ทุกเครื่องเห็นตรงกัน
-            gameRef.set({
-                frontOrder: newFrontOrder,
-                prizePool: newPrizePool,
-                opened: {},
-                updatedAt: Date.now()
-            });
+            safeSetItem('frontOrder_113', JSON.stringify(frontOrder));
+            safeSetItem('prizePool_113', JSON.stringify(prizePool));
+            safeSetItem('openedCards_113', JSON.stringify(openedCards));
+            safeSetItem('prizeSignature_113', signature);
         }
 
-        // ดักฟังการเปลี่ยนแปลงจาก Firebase แบบ Real-time (ทุกเครื่องที่เปิดเว็บนี้จะอัปเดตพร้อมกัน)
-        gameRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            if (!data || !data.frontOrder || !data.prizePool) {
-                createNewFirebaseGame();
-                return;
+        function initGame() {
+            const currentPrizeSignature = JSON.stringify(PRIZE_LIST);
+            const savedPrizeSignature = safeGetItem('prizeSignature_113');
+
+            try {
+                if (savedPrizeSignature !== currentPrizeSignature) {
+                    generateFreshData(currentPrizeSignature);
+                } else {
+                    const savedFront = safeGetItem('frontOrder_113');
+                    const savedPrizes = safeGetItem('prizePool_113');
+                    const savedOpened = safeGetItem('openedCards_113');
+
+                    if (savedFront && savedPrizes) {
+                        frontOrder = JSON.parse(savedFront);
+                        prizePool = JSON.parse(savedPrizes);
+                        openedCards = savedOpened ? JSON.parse(savedOpened) : [];
+                    } else {
+                        generateFreshData(currentPrizeSignature);
+                    }
+                }
+            } catch (e) {
+                generateFreshData(currentPrizeSignature);
             }
+        }
 
-            const isOrderChanged = JSON.stringify(frontOrder) !== JSON.stringify(data.frontOrder);
-            frontOrder = data.frontOrder;
-            prizePool = data.prizePool;
-            openedMap = data.opened || {};
-
-            if (!boardRendered || isOrderChanged) {
-                createBoard();
-                boardRendered = true;
-            } else {
-                syncOpenedCardsUI();
-            }
-            updateStatusBar();
-        });
-
-        // รีเซ็ตทั้ง Firebase (ทุกหน้าจอ) และสั่งล้างคอลัมน์ D, E ใน Google Sheets พร้อมกัน
+        // รีเซ็ตทั้งหน้าเว็บ GitHub และสั่งล้างคอลัมน์ D, E ใน Google Sheets พร้อมกัน
         async function resetGame() {
-            if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. สลับตำแหน่งรูปและของรางวัลใหม่ทั้งหมดบน Firebase (ซิงค์ทุกเครื่องทันที)\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
+            if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. สลับตำแหน่งรูปและของรางวัลใหม่ทั้งหมดบนหน้าเว็บ\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
                 const badge = document.getElementById('empStatusBadge');
                 if (badge) {
                     badge.className = 'emp-badge';
                     badge.innerText = '⏳ กำลังล้างข้อมูลใน Google Sheets...';
                 }
 
-                // 1. สลับป้ายใหม่บน Firebase (ทุกเครื่องที่เปิดเว็บจะรีเซ็ตกระดานอัตโนมัติ)
-                createNewFirebaseGame();
-
-                // 2. ส่งคำสั่งล้างค่าใน Google Sheets
                 try {
                     await fetch(WEB_APP_URL, {
                         method: 'POST',
@@ -718,9 +673,14 @@
                     console.error('ล้างข้อมูลใน Sheets ไม่สำเร็จ:', err);
                 }
 
+                safeRemoveItem('frontOrder_113');
+                safeRemoveItem('prizePool_113');
+                safeRemoveItem('openedCards_113');
+                safeRemoveItem('prizeSignature_113');
+                
                 setTimeout(() => {
-                    fetchEmployees();
-                }, 1200);
+                    location.reload();
+                }, 1000);
             }
         }
 
@@ -786,8 +746,6 @@
         }
 
         function openConfirmModal(cardElement, cardIndex, frontNum) {
-            if (openedMap[cardIndex]) return; // ป้องกันเปิดป้ายซ้ำกรณีอีกเครื่องเพิ่งกดเปิด
-
             if (!selectedEmployee) {
                 alert('⚠️ กรุณาเลือกชื่อพนักงานด้านบนก่อนกดเปิดป้ายครับ!');
                 searchInput.focus();
@@ -812,19 +770,18 @@
         document.getElementById('confirmSelectBtn').onclick = function() {
             if (pendingSelection) {
                 const { cardElement, cardIndex, emp } = pendingSelection;
+                const cardBack = cardElement.querySelector('.card-back');
                 const prize = prizePool[cardIndex] || { file: '', name: 'ไม่พบรางวัล' };
-
-                // 1. บันทึกการเปิดป้ายขึ้น Firebase ทันที (ทุกเครื่องที่เปิดเว็บอยู่จะพลิกป้ายนี้พร้อมกัน)
-                db.ref(`prizeGame123/opened/${cardIndex}`).set({
-                    winner: emp.name,
-                    empId: emp.id,
-                    prize: prize.name,
-                    time: Date.now()
-                });
-
+                
+                loadBackPrizeImage(cardBack, prize, emp.name);
                 playFlipSound();
+                cardElement.classList.add('flipped', 'disabled');
+                
+                openedCards.push({ index: cardIndex, winner: emp.name });
+                safeSetItem('openedCards_113', JSON.stringify(openedCards));
+                updateStatusBar();
 
-                // 2. ส่งข้อมูลเข้า Google Sheets (Col D: รับสิทธิ์แล้ว, Col E: ชื่อของรางวัล)
+                // ส่งข้อมูลเข้า Google Sheets (Col D: รับสิทธิ์แล้ว, Col E: ชื่อของรางวัล)
                 sendPrizeToSheet(emp, prize.name);
                 
                 closeConfirmModal();
@@ -839,24 +796,9 @@
 
         function updateStatusBar() {
             const statusEl = document.getElementById('statusBar');
-            const openedCount = Object.keys(openedMap).length;
             if (statusEl) {
-                statusEl.innerText = `เปิดไปแล้ว ${openedCount} / ${TOTAL_CARDS} ป้าย (ซิงค์ Real-time)`;
+                statusEl.innerText = `เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
             }
-        }
-
-        // อัปเดตเฉพาะป้ายที่ถูกเปิดใหม่โดยไม่สร้างกระดานใหม่ทั้งหมด (รักษาอนิเมชันพลิกการ์ดให้ลื่นไหล)
-        function syncOpenedCardsUI() {
-            const cards = document.querySelectorAll('.card');
-            cards.forEach((card, i) => {
-                const openedInfo = openedMap[i];
-                if (openedInfo && !card.classList.contains('flipped')) {
-                    const cardBack = card.querySelector('.card-back');
-                    const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
-                    loadBackPrizeImage(cardBack, prize, openedInfo.winner);
-                    card.classList.add('flipped', 'disabled');
-                }
-            });
         }
 
         function createBoard() {
@@ -866,9 +808,10 @@
             for (let i = 0; i < TOTAL_CARDS; i++) {
                 const frontNum = frontOrder[i];
                 const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
-                const openedInfo = openedMap[i];
-                const isOpened = Boolean(openedInfo);
-                const winnerName = openedInfo ? openedInfo.winner : '';
+                
+                const openedObj = openedCards.find(item => (typeof item === 'object' ? item.index === i : item === i));
+                const isOpened = Boolean(openedObj);
+                const winnerName = (openedObj && typeof openedObj === 'object') ? openedObj.winner : '';
 
                 const card = document.createElement('div');
                 card.className = isOpened ? 'card flipped disabled' : 'card';
@@ -910,7 +853,8 @@
             updateStatusBar();
         }
 
-        // เริ่มต้นดึงรายชื่อพนักงาน (ส่วนกระดานจะสร้างอัตโนมัติทันทีที่ Firebase โหลดเสร็จ)
+        initGame();
+        createBoard();
         fetchEmployees();
     </script>
 </body>
