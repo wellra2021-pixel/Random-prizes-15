@@ -17,7 +17,7 @@
     .header h1 { margin: 0; color: #1d4ed8; font-size: 26px; }
     .header .subtitle { color: #64748b; font-size: 15px; margin-top: 4px; }
 
-    /* แถบสลับโหมดด้านบน (เผื่อกดเปลี่ยนหน้าสะดวก) */
+    /* แถบสลับโหมดด้านบน */
     .mode-nav { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .mode-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; color: #475569; font-size: 13px; cursor: pointer; text-decoration: none; }
     .mode-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 600; }
@@ -55,7 +55,7 @@
     .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-num { position: absolute; top: 4px; left: 6px; background: rgba(0,0,0,0.55); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 6px; }
 
-    /* สไตล์เมื่อป้ายถูกเปิดแล้ว (เหมือนภาพตัวอย่าง) */
+    /* สไตล์เมื่อป้ายถูกเปิดแล้ว */
     .card.opened { border: 3px solid #f59e0b; cursor: default; }
     .card.opened img { filter: brightness(0.78); }
     .winner-badge { position: absolute; top: 6px; left: 4px; right: 4px; background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 11px; padding: 3px 5px; border-radius: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -74,7 +74,7 @@
     <div class="subtitle" id="header-stats">กำลังเชื่อมต่อฐานข้อมูล Real-time...</div>
   </div>
 
-  <!-- ปุ่มสลับโหมด (สามารถซ่อนได้หากไม่ต้องการให้กดเปลี่ยน) -->
+  <!-- ปุ่มสลับโหมด -->
   <div class="mode-nav">
     <a href="?mode=checkin" class="mode-btn" id="nav-checkin">1. จุดเช็คชื่อ + เซ็นรับ (iPad 1)</a>
     <a href="?mode=draw" class="mode-btn" id="nav-draw">2. จุดสุ่มเปิดป้าย (iPad 2)</a>
@@ -142,9 +142,9 @@
 
 <script>
   // =========================================================================
-  // 1. ตั้งค่าการเชื่อมต่อ (แก้ไข 2 จุดนี้ให้ตรงกับของคุณ)
+  // 1. ตั้งค่าการเชื่อมต่อ (ใส่ firebaseConfig ให้แล้ว เหลือใส่ WEB_APP_URL จุดเดียว)
   // =========================================================================
-  const WEB_APP_URL = https://script.google.com/macros/s/AKfycbzywP4Ibptv4Iliyzd8X1URQccdpu6IOJsNdjxBiP17ACxB2NpHc_WLsqRQoNru-BNeag/exec"; // ลิงก์ลงท้ายด้วย /exec จาก Apps Script
+  const WEB_APP_URL = "ใส่ลิงก์_WEB_APP_URL_ของคุณที่นี่"; // ลิงก์ลงท้ายด้วย /exec จาก Apps Script
 
   const firebaseConfig = {
     apiKey: "AIzaSyCL1hiMQcsYPMCTLZj6DdxbduL1DMQvsKo",
@@ -162,12 +162,10 @@
   const db = firebase.database();
 
   // =========================================================================
-  // 2. รายการของรางวัลและรูปภาพ 123 ป้าย (นำรายการจากไฟล์เดิมมาแทนที่ได้)
+  // 2. รายการของรางวัลและรูปภาพ 123 ป้าย
   // =========================================================================
   const TOTAL_CARDS = 123;
-  // ตัวอย่างของรางวัล 123 ชิ้น (คุณสามารถแก้ไขชื่อรางวัลให้ตรงกับของจริงได้)
   const PRIZES_POOL = Array.from({ length: TOTAL_CARDS }, (_, i) => `ของรางวัลพิเศษ ชิ้นที่ ${i + 1}`);
-  // ตัวอย่างรูปภาพหน้าปกป้าย (สามารถใส่ลิงก์รูปภาพของบริษัทวนซ้ำได้)
   const COVER_IMAGES = [
     "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=300&q=80",
     "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=300&q=80",
@@ -178,7 +176,7 @@
   // 3. ตรวจสอบโหมดการทำงานจาก URL (?mode=checkin | ?mode=draw | ?mode=admin)
   // =========================================================================
   const urlParams = new URLSearchParams(window.location.search);
-  const currentMode = urlParams.get('mode') || 'draw'; // ค่าเริ่มต้นคือหน้าสุ่มเปิดป้าย
+  const currentMode = urlParams.get('mode') || 'draw';
 
   let allEmployees = {};
   let cardsData = {};
@@ -186,10 +184,11 @@
   let signaturePad = null;
   let isProcessing = false;
 
-  window.onload = function() {
+  // รันทันทีเมื่อโหลดหน้าเว็บเสร็จ
+  document.addEventListener("DOMContentLoaded", function() {
     setupUIByMode();
     listenFirebaseData();
-  };
+  });
 
   function setupUIByMode() {
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -197,14 +196,13 @@
     if (currentMode === 'checkin') {
       document.getElementById('nav-checkin').classList.add('active');
       document.getElementById('section-checkin').style.display = 'block';
-      initSignaturePad();
+      setTimeout(initSignaturePad, 100);
     } else if (currentMode === 'admin') {
       document.getElementById('nav-admin').classList.add('active');
       document.getElementById('btn-reset-game').style.display = 'block';
       document.getElementById('section-draw').style.display = 'block';
       document.getElementById('cards-grid').style.display = 'grid';
     } else {
-      // โหมด ?mode=draw (iPad เครื่องที่ 2)
       document.getElementById('nav-draw').classList.add('active');
       document.getElementById('section-draw').style.display = 'block';
       document.getElementById('cards-grid').style.display = 'grid';
@@ -215,19 +213,18 @@
   // 4. ระบบดักฟังข้อมูล Real-time จาก Firebase
   // =========================================================================
   function listenFirebaseData() {
-    // 4.1 ดักฟังรายชื่อพนักงานและคิว (อัปเดตทันทีเมื่อเครื่องที่ 1 กดเช็คชื่อ)
     db.ref('employees').on('value', (snapshot) => {
       allEmployees = snapshot.val() || {};
       updateStatsHeader();
       if (currentMode === 'checkin') renderCheckinDropdown();
       if (currentMode === 'draw' || currentMode === 'admin') renderQueueChips();
+    }, (error) => {
+      document.getElementById('header-stats').innerText = "⚠️ เชื่อมต่อ Firebase ไม่สำเร็จ: " + error.message;
     });
 
-    // 4.2 ดักฟังสถานะป้าย 123 ป้าย
     db.ref('cards').on('value', (snapshot) => {
       cardsData = snapshot.val();
       if (!cardsData) {
-        // หากยังไม่มีข้อมูลป้ายใน Firebase ให้สร้างอัตโนมัติ
         initializeCardsInFirebase();
       } else {
         updateStatsHeader();
@@ -254,6 +251,7 @@
   // =========================================================================
   function initSignaturePad() {
     const canvas = document.getElementById('signature-pad');
+    if (!canvas) return;
     const ratio = Math.max(window.devicePixelRatio || 1, 1);
     canvas.width = canvas.offsetWidth * ratio;
     canvas.height = canvas.offsetHeight * ratio;
@@ -291,7 +289,7 @@
     const select = document.getElementById('emp-select');
     const empKey = select.value;
     if (!empKey) return alert("กรุณาเลือกชื่อพนักงานก่อนครับ");
-    if (signaturePad.isEmpty()) return alert("กรุณาเซ็นชื่อในกรอบก่อนกดยืนยันครับ");
+    if (!signaturePad || signaturePad.isEmpty()) return alert("กรุณาเซ็นชื่อในกรอบก่อนกดยืนยันครับ");
 
     const emp = allEmployees[empKey];
     const btn = document.getElementById('btn-submit-checkin');
@@ -299,24 +297,24 @@
     btn.innerText = "⏳ กำลังส่งคิวไปจุดเปิดป้าย...";
 
     try {
-      // 1. อัปเดตสถานะใน Firebase ทันที -> iPad เครื่องที่ 2 จะเห็นชื่อเด้งทันที!
       await db.ref('employees/' + empKey).update({
         status: 'queued',
         checkinTime: Date.now()
       });
 
-      // 2. ส่งลายเซ็นไปบันทึกใน Google Sheet เบื้องหลัง
       const sigBase64 = signaturePad.toDataURL('image/png');
-      fetch(WEB_APP_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: JSON.stringify({
-          action: 'checkin',
-          empId: emp.id,
-          empName: emp.name,
-          signatureData: sigBase64
-        })
-      });
+      if (WEB_APP_URL.startsWith("http")) {
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({
+            action: 'checkin',
+            empId: emp.id,
+            empName: emp.name,
+            signatureData: sigBase64
+          })
+        });
+      }
 
       alert(`✅ เช็คชื่อคุณ "${emp.name}" สำเร็จ!\nเชิญเดินไปเปิดป้ายรางวัลที่จุดที่ 2 ได้เลยครับ`);
       clearSignature();
@@ -345,7 +343,6 @@
       return;
     }
 
-    // ถ้ายังไม่ได้เลือกใคร ให้เลือกคิวแรกสุดให้อัตโนมัติเพื่อความรวดเร็วหน้างาน
     if (!selectedQueueEmp || !allEmployees[selectedQueueEmp] || allEmployees[selectedQueueEmp].status !== 'queued') {
       selectedQueueEmp = queuedList[0][0];
     }
@@ -415,78 +412,30 @@
     const card = cardsData[cardKey];
 
     try {
-      // 1. บันทึกเปิดป้ายใน Firebase ทันที
       await db.ref('cards/' + cardKey).update({
         opened: true,
         winnerName: emp.name,
         winnerId: emp.id
       });
 
-      // 2. เปลี่ยนสถานะพนักงานเป็นเปิดแล้ว (done)
       await db.ref('employees/' + empKey).update({
         status: 'done',
         prize: card.prize
       });
 
-      // 3. ส่งผลรางวัลไปบันทึกลง Google Sheet (แท็บ Employees และ Logs)
-      fetch(WEB_APP_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: JSON.stringify({
-          action: 'claimPrize',
-          empId: emp.id,
-          empName: emp.name,
-          prize: card.prize,
-          cardIndex: cardIndex
-        })
-      });
+      if (WEB_APP_URL.startsWith("http")) {
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({
+            action: 'claimPrize',
+            empId: emp.id,
+            empName: emp.name,
+            prize: card.prize,
+            cardIndex: cardIndex
+          })
+        });
+      }
 
-      // 4. แสดง Popup ยินดี
       document.getElementById('modal-emp-name').innerText = emp.name;
-      document.getElementById('modal-prize-name').innerText = card.prize;
-      document.getElementById('result-modal').style.display = 'flex';
-      selectedQueueEmp = null;
-
-    } catch (err) {
-      alert("เกิดข้อผิดพลาดในการบันทึก: " + err.message);
-    } finally {
-      isProcessing = false;
-    }
-  }
-
-  function closeModal() {
-    document.getElementById('result-modal').style.display = 'none';
-  }
-
-  // =========================================================================
-  // 7. ระบบสุ่มสลับป้าย & เริ่มเกมใหม่ (โหมด Admin)
-  // =========================================================================
-  function initializeCardsInFirebase() {
-    const shuffledPrizes = [...PRIZES_POOL].sort(() => Math.random() - 0.5);
-    const newCards = {};
-    for (let i = 1; i <= TOTAL_CARDS; i++) {
-      newCards['card_' + i] = {
-        index: i,
-        image: COVER_IMAGES[(i - 1) % COVER_IMAGES.length],
-        prize: shuffledPrizes[i - 1],
-        opened: false,
-        winnerName: ""
-      };
-    }
-    db.ref('cards').set(newCards);
-  }
-
-  function resetAllGame() {
-    if (!confirm("⚠️ ยืนยันการเริ่มเกมใหม่?\nข้อมูลการเช็คชื่อ ลายเซ็น และของรางวัลทั้งหมดจะถูกล้างและสุ่มป้ายใหม่ทั้งหมด!")) return;
-    
-    initializeCardsInFirebase();
-    fetch(WEB_APP_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      body: JSON.stringify({ action: 'resetAll' })
-    });
-    alert("รีเซ็ตระบบและสลับป้ายรางวัลใหม่เรียบร้อยแล้ว!");
-  }
-</script>
-</body>
-</html>
+      document.
