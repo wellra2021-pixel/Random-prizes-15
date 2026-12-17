@@ -496,7 +496,7 @@
                 item.className = 'dropdown-item';
                 item.innerHTML = `
                     <span><strong>${emp.id}.</strong> ${emp.name}</span>
-                    ${emp.dept ? `<span class="dropdown-dept">${emp.dept}</span>` : ''}
+                    ${emp.dept ? `<span class="dropdown-dept">\${emp.dept}</span>` : ''}
                 `;
                 item.onclick = () => {
                     selectedEmployee = emp;
@@ -587,7 +587,7 @@
             updateEmpBadge();
         }
 
-        // --- ส่วนระบบเกมเปิดป้ายเดิม ---
+        // --- ส่วนระบบเกมเปิดป้าย ---
         function safeGetItem(key) {
             try { return localStorage.getItem(key); } catch (e) { return null; }
         }
@@ -653,8 +653,19 @@
             }
         }
 
-        // รีเซ็ตทั้งหน้าเว็บ GitHub และสั่งล้างคอลัมน์ D, E ใน Google Sheets พร้อมกัน
+        // รีเซ็ตทั้งหน้าเว็บ GitHub และสั่งล้างคอลัมน์ D, E ใน Google Sheets พร้อมกัน (ต้องใส่รหัสผ่าน)
         async function resetGame() {
+            const password = prompt('🔒 กรุณากรอกรหัสผ่านเพื่อเริ่มเกมใหม่และล้างข้อมูล:');
+            
+            // ถ้ากดยกเลิก (null) ให้หยุดทำงานทันที
+            if (password === null) return;
+
+            // ตรวจสอบรหัสผ่าน
+            if (password !== '123') {
+                alert('❌ รหัสผ่านไม่ถูกต้อง! ไม่สามารถล้างข้อมูลได้');
+                return;
+            }
+
             if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. สลับตำแหน่งรูปและของรางวัลใหม่ทั้งหมดบนหน้าเว็บ\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
                 const badge = document.getElementById('empStatusBadge');
                 if (badge) {
@@ -684,178 +695,4 @@
             }
         }
 
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        function playFlipSound() {
-            try {
-                if (!audioCtx) audioCtx = new AudioContext();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.08);
-            } catch (e) {}
-        }
-
-        function loadImageWithFallback(folderPath, fileName, container, fallbackText, insertBeforeEl = null) {
-            const img = document.createElement('img');
-            img.loading = 'lazy';
-            img.src = `${folderPath}${fileName}.jpg`;
-            img.alt = fallbackText;
-
-            let attempts = 0;
-            const extensions = ['.JPG', '.png', '.PNG'];
-
-            img.onerror = function() {
-                if (attempts < extensions.length) {
-                    this.src = `${folderPath}${fileName}${extensions[attempts]}`;
-                    attempts++;
-                } else {
-                    this.remove();
-                }
-            };
-
-            if (insertBeforeEl) {
-                container.insertBefore(img, insertBeforeEl);
-            } else {
-                container.appendChild(img);
-            }
-        }
-
-        function loadBackPrizeImage(cardBack, prize, winnerName) {
-            if (cardBack.dataset.loaded === 'true') return;
-            cardBack.dataset.loaded = 'true';
-            
-            if (winnerName) {
-                const winBadge = document.createElement('div');
-                winBadge.className = 'winner-badge';
-                winBadge.innerText = `👤 ${winnerName}`;
-                cardBack.appendChild(winBadge);
-            }
-
-            const label = cardBack.querySelector('.prize-label');
-            loadImageWithFallback('', prize.file, cardBack, prize.name, label);
-        }
-
-        function openConfirmModal(cardElement, cardIndex, frontNum) {
-            if (!selectedEmployee) {
-                alert('⚠️ กรุณาเลือกชื่อพนักงานด้านบนก่อนกดเปิดป้ายครับ!');
-                searchInput.focus();
-                return;
-            }
-
-            pendingSelection = { cardElement, cardIndex, emp: selectedEmployee };
-            document.getElementById('modalEmpName').innerText = `ผู้เปิดป้าย: ${selectedEmployee.name}${selectedEmployee.dept ? ' (' + selectedEmployee.dept + ')' : ''}`;
-            
-            const previewContainer = document.getElementById('modalPreview');
-            previewContainer.innerText = `รูปที่ ${frontNum}`;
-            loadImageWithFallback('', frontNum, previewContainer, `รูปที่ ${frontNum}`);
-            
-            document.getElementById('confirmModal').classList.add('active');
-        }
-
-        function closeConfirmModal() {
-            pendingSelection = null;
-            document.getElementById('confirmModal').classList.remove('active');
-        }
-
-        document.getElementById('confirmSelectBtn').onclick = function() {
-            if (pendingSelection) {
-                const { cardElement, cardIndex, emp } = pendingSelection;
-                const cardBack = cardElement.querySelector('.card-back');
-                const prize = prizePool[cardIndex] || { file: '', name: 'ไม่พบรางวัล' };
-                
-                loadBackPrizeImage(cardBack, prize, emp.name);
-                playFlipSound();
-                cardElement.classList.add('flipped', 'disabled');
-                
-                openedCards.push({ index: cardIndex, winner: emp.name });
-                safeSetItem('openedCards_113', JSON.stringify(openedCards));
-                updateStatusBar();
-
-                // ส่งข้อมูลเข้า Google Sheets (Col D: รับสิทธิ์แล้ว, Col E: ชื่อของรางวัล)
-                sendPrizeToSheet(emp, prize.name);
-                
-                closeConfirmModal();
-            }
-        };
-
-        document.getElementById('confirmModal').onclick = function(e) {
-            if (e.target === this) {
-                closeConfirmModal();
-            }
-        };
-
-        function updateStatusBar() {
-            const statusEl = document.getElementById('statusBar');
-            if (statusEl) {
-                statusEl.innerText = `เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
-            }
-        }
-
-        function createBoard() {
-            const container = document.getElementById('gridContainer');
-            const fragment = document.createDocumentFragment();
-
-            for (let i = 0; i < TOTAL_CARDS; i++) {
-                const frontNum = frontOrder[i];
-                const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
-                
-                const openedObj = openedCards.find(item => (typeof item === 'object' ? item.index === i : item === i));
-                const isOpened = Boolean(openedObj);
-                const winnerName = (openedObj && typeof openedObj === 'object') ? openedObj.winner : '';
-
-                const card = document.createElement('div');
-                card.className = isOpened ? 'card flipped disabled' : 'card';
-
-                card.onclick = function() {
-                    if (!card.classList.contains('flipped')) {
-                        openConfirmModal(card, i, frontNum);
-                    }
-                };
-
-                const cardInner = document.createElement('div');
-                cardInner.className = 'card-inner';
-
-                const cardFront = document.createElement('div');
-                cardFront.className = 'card-front';
-                cardFront.innerText = `${frontNum}`;
-                loadImageWithFallback('', frontNum, cardFront, `รูปที่ ${frontNum}`);
-
-                const cardBack = document.createElement('div');
-                cardBack.className = 'card-back';
-                
-                const label = document.createElement('div');
-                label.className = 'prize-label';
-                label.innerText = prize.name;
-                cardBack.appendChild(label);
-
-                if (isOpened) {
-                    loadBackPrizeImage(cardBack, prize, winnerName);
-                }
-
-                cardInner.appendChild(cardFront);
-                cardInner.appendChild(cardBack);
-                card.appendChild(cardInner);
-                fragment.appendChild(card);
-            }
-
-            container.innerHTML = '';
-            container.appendChild(fragment);
-            updateStatusBar();
-        }
-
-        initGame();
-        createBoard();
-        fetchEmployees();
-    </script>
-</body>
-</html>
+        const AudioContext =
