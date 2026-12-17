@@ -695,4 +695,36 @@
             }
         }
 
-        const AudioContext =
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playFlipSound() {
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        function loadImageWithFallback(folderPath, fileName, container, fallbackText, insertBeforeEl = null) {
+            const img = document.createElement('img');
+            img.loading = 'lazy';
+            img.src = `${folderPath}${fileName}.jpg`;
+            img.alt = fallbackText;
+
+            let attempts = 0;
+            const extensions = ['.JPG', '.png', '.PNG'];
+
+            img.onerror = function() {
+                if (attempts < extensions.length) {
+                    this
