@@ -768,7 +768,7 @@
             
             const previewContainer = document.getElementById('modalPreview');
             previewContainer.innerText = `รูปที่ ${frontNum}`;
-            const frontFileName = String(frontNum).padStart(3, '0');
+            const frontFileName = '0' + String(frontNum).padStart(2, '0');
             loadImageWithFallback('', frontFileName, previewContainer, `รูปที่ ${frontNum}`);
             
             document.getElementById('confirmModal').classList.add('active');
@@ -840,7 +840,7 @@
                 const cardFront = document.createElement('div');
                 cardFront.className = 'card-front';
                 cardFront.innerText = `${frontNum}`;
-                const frontFileName = String(frontNum).padStart(3, '0');
+                const frontFileName = '0' + String(frontNum).padStart(2, '0');
                 loadImageWithFallback('', frontFileName, cardFront, `รูปที่ ${frontNum}`);
 
                 const cardBack = document.createElement('div');
