@@ -428,7 +428,7 @@
         <button class="btn-reload-emp" onclick="fetchEmployees()" title="ดึงรายชื่อล่าสุด">🔄 รีเฟรชรายชื่อ</button>
     </div>
 
-    <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่ (สลับตำแหน่งรูปและของรางวัลใหม่)</button>
+    <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่ (ล้างข้อมูลการเปิดป้าย)</button>
 
     <div class="grid-container" id="gridContainer"></div>
 
@@ -600,26 +600,18 @@
             try { localStorage.removeItem(key); } catch (e) {}
         }
 
-        function shuffleArray(array) {
-            const arr = [...array];
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
         function generateFreshData(signature) {
-            const numbers = Array.from({length: TOTAL_CARDS}, (_, i) => i + 1);
-            frontOrder = shuffleArray(numbers);
+            // ล็อครูปด้านหน้าให้เรียง 1 ถึง 123 ตามลำดับ (ไม่สุ่ม)
+            frontOrder = Array.from({length: TOTAL_CARDS}, (_, i) => i + 1);
 
+            // ล็อคของรางวัลด้านหลังให้เรียงตามลำดับ PRIZE_LIST (ไม่สุ่ม)
             let expandedPrizes = [];
             PRIZE_LIST.forEach(item => {
                 for (let i = 0; i < item.count; i++) {
                     expandedPrizes.push({ file: item.file, name: item.name });
                 }
             });
-            prizePool = shuffleArray(expandedPrizes);
+            prizePool = expandedPrizes;
             openedCards = [];
 
             safeSetItem('frontOrder_113', JSON.stringify(frontOrder));
@@ -629,7 +621,7 @@
         }
 
         function initGame() {
-            const currentPrizeSignature = JSON.stringify(PRIZE_LIST);
+            const currentPrizeSignature = JSON.stringify(PRIZE_LIST) + '_LOCKED';
             const savedPrizeSignature = safeGetItem('prizeSignature_113');
 
             try {
@@ -657,16 +649,14 @@
         async function resetGame() {
             const password = prompt('🔒 กรุณากรอกรหัสผ่านเพื่อเริ่มเกมใหม่และล้างข้อมูล:');
             
-            // ถ้ากดยกเลิก (null) ให้หยุดทำงานทันที
             if (password === null) return;
 
-            // ตรวจสอบรหัสผ่าน
             if (password !== '123') {
                 alert('❌ รหัสผ่านไม่ถูกต้อง! ไม่สามารถล้างข้อมูลได้');
                 return;
             }
 
-            if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. สลับตำแหน่งรูปและของรางวัลใหม่ทั้งหมดบนหน้าเว็บ\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
+            if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. ล้างประวัติการเปิดป้ายทั้งหมดบนหน้าเว็บ (ตำแหน่งรูปและของรางวัลจะยังล็อคคู่กันเหมือนเดิม)\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
                 const badge = document.getElementById('empStatusBadge');
                 if (badge) {
                     badge.className = 'emp-badge';
@@ -793,7 +783,6 @@
                 safeSetItem('openedCards_113', JSON.stringify(openedCards));
                 updateStatusBar();
 
-                // ส่งข้อมูลเข้า Google Sheets (Col D: รับสิทธิ์แล้ว, Col E: ชื่อของรางวัล)
                 sendPrizeToSheet(emp, prize.name);
                 
                 closeConfirmModal();
