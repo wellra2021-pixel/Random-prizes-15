@@ -1,479 +1,883 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>จับสลาก สุ่มของรางวัล 123 ป้าย</title>
-  <style>
-    :root {
-      --maroon: #800020;
-      --maroon-dark: #5a0016;
-      --gold: #f5c542;
-      --bg: #f6efe9;
-      --card-bg: #ffffff;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จับสลาก สุ่มของรางวัล 123 ป้าย</title>
+    <style>
+        html, body, div, span, h1, button, img, input {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background-color: #f0f2f5;
+            padding: 20px;
+            text-align: center;
+        }
 
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: #222;
-    }
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
 
-    header {
-      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
-      color: #fff;
-      padding: 16px 20px;
-      border-radius: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
+        .status-bar {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--gold);
-    }
+        /* แถบเช็กชื่อพนักงาน (HR) */
+        .hr-check-bar {
+            background: #ffffff;
+            border: 2px solid #1a73e8;
+            border-radius: 12px;
+            padding: 14px 20px;
+            max-width: 820px;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
 
-    .status-bar {
-      font-size: 0.9rem;
-      opacity: 0.95;
-    }
+        .hr-check-bar label {
+            font-weight: bold;
+            color: #1a73e8;
+            font-size: 16px;
+        }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+        /* กล่อง Searchable Dropdown */
+        .dropdown-wrapper {
+            position: relative;
+            min-width: 310px;
+            text-align: left;
+        }
 
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-    button:active { transform: scale(0.96); }
+        .dropdown-input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
 
-    .btn-gold { background: var(--gold); color: #3a1c00; }
-    .btn-danger { background: #c0392b; color: #fff; }
-    .btn-light { background: #fff; color: var(--maroon); }
+        .dropdown-input-box input {
+            width: 100%;
+            padding: 10px 36px 10px 14px;
+            font-size: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-      gap: 10px;
-    }
+        .dropdown-input-box input:focus {
+            border-color: #1a73e8;
+        }
 
-    .card {
-      background: var(--card-bg);
-      border: 2px solid var(--gold);
-      border-radius: 10px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      transition: transform 0.15s, box-shadow 0.15s;
-      user-select: none;
-    }
+        .dropdown-arrow {
+            position: absolute;
+            right: 12px;
+            color: #666;
+            font-size: 12px;
+            pointer-events: none;
+        }
 
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
-    }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 280px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+            z-index: 999;
+        }
 
-    .card.closed {
-      background: linear-gradient(145deg, var(--maroon), var(--maroon-dark));
-      color: var(--gold);
-      justify-content: center;
-      align-items: center;
-      min-height: 140px;
-      font-size: 1.8rem;
-      font-weight: 800;
-    }
+        .dropdown-menu.open {
+            display: block;
+        }
 
-    .card.opened {
-      cursor: default;
-      border-color: #ff9800;
-    }
+        .dropdown-item {
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f1f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
 
-    .card-header {
-      background: rgba(0,0,0,0.65);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 4px 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: center;
-    }
+        .dropdown-item:hover {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            font-weight: bold;
+        }
 
-    .card-img-wrap {
-      width: 100%;
-      height: 82px;
-      background: #fafafa;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+        .dropdown-dept {
+            font-size: 11px;
+            background: #f1f3f4;
+            color: #555;
+            padding: 2px 7px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
 
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+        .dropdown-empty {
+            padding: 12px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
 
-    .card-footer {
-      background: var(--gold);
-      color: #2b1800;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-align: center;
-      padding: 5px 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+        .emp-badge {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            background-color: #ffebee;
+            color: #c62828;
+        }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
-    }
+        .emp-badge.ready {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
 
-    .modal-backdrop.show { display: flex; }
+        .btn-reload-emp {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
 
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    }
+        .btn-reload-emp:hover {
+            background-color: #1557b0;
+        }
 
-    .modal h2 {
-      margin: 0 0 12px;
-      color: var(--maroon);
-      font-size: 1.2rem;
-    }
+        .reset-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
 
-    .modal input {
-      width: 100%;
-      padding: 10px;
-      border: 1.5px solid #ccc;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
-    }
+        .reset-btn:hover {
+            background-color: #c82333;
+        }
 
-    .emp-list {
-      max-height: 160px;
-      overflow-y: auto;
-      border: 1px solid #eee;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            gap: 10px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-    .emp-item {
-      padding: 8px 10px;
-      cursor: pointer;
-      border-bottom: 1px solid #f2f2f2;
-      font-size: 0.9rem;
-    }
-    .emp-item:hover { background: #fff3d6; }
+        .card {
+            background-color: transparent;
+            width: 100%;
+            height: 112px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
 
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-  </style>
+        .card.disabled {
+            cursor: default;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-front {
+            background-color: #e8f0fe;
+            border: 2px solid #ccc;
+            font-size: 15px;
+            color: #1a73e8;
+            font-weight: bold;
+        }
+
+        .card-front img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-back {
+            background-color: #ffffff;
+            border: 3px solid #ff9800;
+            transform: rotateY(180deg);
+            justify-content: space-between;
+        }
+
+        .card-back img {
+            width: 100%;
+            height: calc(100% - 24px);
+            object-fit: cover;
+        }
+
+        .prize-label {
+            width: 100%;
+            height: 24px;
+            background-color: #ff9800;
+            color: #000;
+            font-size: 9.5px;
+            letter-spacing: -0.3px;
+            font-weight: bold;
+            padding: 0 2px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .winner-badge {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            right: 3px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 2;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .modal-emp-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 14px;
+        }
+
+        .modal-preview {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #1a73e8;
+            background: #e8f0fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+
+        .modal-preview img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-confirm {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-confirm:hover {
+            background-color: #218838;
+        }
+
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background-color: #5a6268;
+        }
+    </style>
 </head>
 <body>
 
-  <header>
-    <div>
-      <h1>จับสลาก สุ่มของรางวัล 123 ป้าย</h1>
-      <div class="status-bar" id="statusBar">กำลังโหลด...</div>
-    </div>
-    <div class="controls">
-      <button class="btn-light" onclick="openAllPreview()">เปิดดูทั้งหมด</button>
-      <button class="btn-gold" onclick="shuffleAndResetWithConfirm()">รีเซ็ต & สุ่มใหม่</button>
-    </div>
-  </header>
+    <h1>จับสลาก สุ่มของรางวัล 123 ป้าย</h1>
+    <div class="status-bar" id="statusBar">กำลังโหลดข้อมูล...</div>
 
-  <div class="grid" id="board"></div>
-
-  <!-- Modal เลือกชื่อพนักงานก่อนเปิดป้าย -->
-  <div class="modal-backdrop" id="pickModal">
-    <div class="modal">
-      <h2 id="pickTitle">เปิดป้ายหมายเลข -</h2>
-      <input type="text" id="empSearch" placeholder="พิมพ์ค้นหาชื่อพนักงาน..." oninput="renderEmpList()" />
-      <div class="emp-list" id="empList"></div>
-      <div class="modal-actions">
-        <button class="btn-light" onclick="closePickModal()">ยกเลิก</button>
-        <button class="btn-gold" onclick="confirmOpenCard()">ยืนยันเปิดป้าย</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // ===============================
-    // 1. ตั้งค่าหลัก (แก้ให้ตรงกับของคุณ)
-    // ===============================
-    const TOTAL_CARDS = 123;
-    const RESET_PASSWORD = "123";
-    const GAS_URL = ""; // <-- ใส่ URL Google Apps Script ถ้ามี
-
-    // เปลี่ยน key เป็น v3 เพื่อบังคับล้างลำดับเก่าที่เรียงกันอยู่
-    const STORAGE_KEY_DECK = "raffle_deck_v3_123";
-    const STORAGE_KEY_OPENED = "raffle_opened_v3_123";
-
-    // รายการของรางวัล (รวมให้ครบ 123 ชิ้น)
-    const PRIZE_LIST = [
-      { id: "p1",  name: "พัดลมvictor(4)",    qty: 12, img: "p1.jpg" },
-      { id: "p2",  name: "กระทะไฟฟ้าแดง(5)", qty: 12, img: "p2.jpg" },
-      { id: "p3",  name: "กระติกน้ำร้อน(7)",  qty: 12, img: "p3.jpg" },
-      { id: "p4",  name: "กระติกน้ำแข็ง(1)",  qty: 12, img: "p4.jpg" },
-      { id: "p5",  name: "แก้วลายการ์ตูน(8)", qty: 12, img: "p5.jpg" },
-      { id: "p6",  name: "ของรางวัล p6",      qty: 12, img: "p6.jpg" },
-      { id: "p7",  name: "ของรางวัล p7",      qty: 12, img: "p7.jpg" },
-      { id: "p8",  name: "ของรางวัล p8",      qty: 11, img: "p8.jpg" },
-      { id: "p9",  name: "ของรางวัล p9",      qty: 10, img: "p9.jpg" },
-      { id: "p10", name: "ของรางวัล p10",     qty: 10, img: "p10.jpg" },
-      { id: "p11", name: "ของรางวัล p11",     qty: 10, img: "p11.jpg" }
-    ];
-
-    // รายชื่อพนักงานสำรอง (จะถูกทับถ้าโหลดจาก Google Sheets สำเร็จ)
-    let employees = [
-      "ตัวอย่าง พนักงาน 1",
-      "ตัวอย่าง พนักงาน 2",
-      "ตัวอย่าง พนักงาน 3"
-    ];
-
-    // ===============================
-    // 2. ฟังก์ชันสุ่มแบบ Fisher-Yates
-    // ===============================
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    // สร้างกองการ์ด โดยผูก prize + image + number ไว้ในก้อนเดียวกัน
-    function createShuffledDeck() {
-      let pool = [];
-      PRIZE_LIST.forEach(p => {
-        for (let i = 0; i < p.qty; i++) {
-          pool.push({
-            prizeId: p.id,
-            prizeName: p.name,
-            img: p.img
-          });
-        }
-      });
-
-      // ถ้าจำนวนรวมไม่ถึง TOTAL_CARDS เติมให้ครบ
-      while (pool.length < TOTAL_CARDS) {
-        pool.push({ prizeId: "empty", prizeName: "รางวัลปลอบใจ", img: "" });
-      }
-      pool = pool.slice(0, TOTAL_CARDS);
-
-      // สุ่มคละตำแหน่งของรางวัลจริง ๆ ตรงนี้
-      pool = shuffleArray(pool);
-
-      // กำหนดหมายเลขป้าย 1..123 ให้กับของรางวัลที่ถูกสุ่มแล้ว
-      return pool.map((item, idx) => ({
-        cardNo: idx + 1,
-        ...item
-      }));
-    }
-
-    // ===============================
-    // 3. โหลด / บันทึก State
-    // ===============================
-    let deck = [];
-    let openedMap = {}; // { [cardNo]: "ชื่อพนักงาน" }
-    let selectedCardNo = null;
-    let selectedEmployee = "";
-
-    function loadState() {
-      const savedDeck = localStorage.getItem(STORAGE_KEY_DECK);
-      const savedOpened = localStorage.getItem(STORAGE_KEY_OPENED);
-
-      if (savedDeck) {
-        try {
-          deck = JSON.parse(savedDeck);
-        } catch {
-          deck = createShuffledDeck();
-        }
-      } else {
-        deck = createShuffledDeck();
-        localStorage.setItem(STORAGE_KEY_DECK, JSON.stringify(deck));
-      }
-
-      if (savedOpened) {
-        try {
-          openedMap = JSON.parse(savedOpened);
-        } catch {
-          openedMap = {};
-        }
-      } else {
-        openedMap = {};
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY_DECK, JSON.stringify(deck));
-      localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedMap));
-    }
-
-    // ===============================
-    // 4. วาดการ์ดลงหน้าจอ
-    // ===============================
-    function renderBoard() {
-      const board = document.getElementById("board");
-      board.innerHTML = "";
-
-      deck.forEach(card => {
-        const winner = openedMap[card.cardNo];
-        const el = document.createElement("div");
-
-        if (!winner) {
-          el.className = "card closed";
-          el.textContent = card.cardNo;
-          el.onclick = () => openPickModal(card.cardNo);
-        } else {
-          el.className = "card opened";
-          el.innerHTML = `
-            <div class="card-header">👤 ${winner}</div>
-            <div class="card-img-wrap">
-              ${card.img ? `<img src="${card.img}" alt="${card.prizeName}" onerror="this.style.display='none'">` : ""}
+    <!-- แถบเช็กชื่อพนักงานแบบ Dropdown + พิมพ์ค้นหาได้ -->
+    <div class="hr-check-bar">
+        <label for="empSearchInput">👤 เช็กชื่อพนักงาน:</label>
+        
+        <div class="dropdown-wrapper" id="empDropdownWrapper">
+            <div class="dropdown-input-box">
+                <input type="text" id="empSearchInput" placeholder="คลิกเลือก หรือพิมพ์ชื่อ / ลำดับ..." autocomplete="off">
+                <span class="dropdown-arrow">▼</span>
             </div>
-            <div class="card-footer">${card.prizeName}</div>
-          `;
+            <div class="dropdown-menu" id="empDropdownMenu"></div>
+        </div>
+
+        <span id="empStatusBadge" class="emp-badge">⏳ กำลังดึงรายชื่อจาก Sheets...</span>
+        <button class="btn-reload-emp" onclick="fetchEmployees()" title="ดึงรายชื่อล่าสุด">🔄 รีเฟรชรายชื่อ</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">เริ่มเกมใหม่ (สลับตำแหน่งการ์ดทั้งชุด)</button>
+
+    <div class="grid-container" id="gridContainer"></div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-title">ยืนยันที่จะเลือกรูปนี้ใช่ไหม?</div>
+            <div class="modal-emp-name" id="modalEmpName"></div>
+            <div class="modal-preview" id="modalPreview"></div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()">ยกเลิก</button>
+                <button class="btn-confirm" id="confirmSelectBtn">ยืนยันเลือกรูปนี้</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ใส่ลิงก์ Web App URL ที่ได้จาก Google Apps Script ตรงนี้
+        // ==========================================
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzywP4Ibptv4Iliyzd8X1URQccdpu6IOJsNdjxBiP17ACxB2NpHc_WLsqRQoNru-BNeag/exec";
+
+        const TOTAL_CARDS = 123;
+
+        const PRIZE_LIST = [
+            { file: 'p1',  name: 'พัดลมvictor(4)',       count: 15 },
+            { file: 'p2',  name: 'กระทะไฟฟ้าแดง(5)',     count: 10 },
+            { file: 'p3',  name: 'กระติกน้ำร้อน(7)',     count: 13 },
+            { file: 'p4',  name: 'กระติกน้ำแข็ง(1)',     count: 11 },
+            { file: 'p5',  name: 'แก้วลายการ์ตูน(8)',     count: 15 },
+            { file: 'p6',  name: 'หม้อหุงข้าว(6)',       count: 10 },
+            { file: 'p7',  name: 'เตารีด(2)',            count: 12 },
+            { file: 'p8',  name: 'พัดลมImarflex(3)',     count: 5 },
+            { file: 'p9',  name: 'หม้อสแตนเลสตราม้า(11)', count: 12 },
+            { file: 'p10', name: 'หม้อสุกี้ชาบู4ลิตร(10)', count: 13 },
+            { file: 'p11', name: 'หม้อสุกี้ชาบู3ลิตร(9)', count: 7  }
+        ];
+
+        let frontOrder = [];
+        let prizePool = [];
+        let openedCards = [];
+        let pendingSelection = null;
+        let availableEmployees = [];
+        let selectedEmployee = null;
+
+        // --- ระบบ Searchable Dropdown ---
+        const searchInput = document.getElementById('empSearchInput');
+        const dropdownMenu = document.getElementById('empDropdownMenu');
+        const dropdownWrapper = document.getElementById('empDropdownWrapper');
+
+        function renderDropdownList(filterText = '') {
+            const keyword = filterText.trim().toLowerCase();
+            const filtered = availableEmployees.filter(emp => {
+                const fullText = `${emp.id} ${emp.name} ${emp.dept}`.toLowerCase();
+                return fullText.includes(keyword);
+            });
+
+            dropdownMenu.innerHTML = '';
+            if (filtered.length === 0) {
+                dropdownMenu.innerHTML = '<div class="dropdown-empty">ไม่พบรายชื่อที่ค้นหา</div>';
+                return;
+            }
+
+            filtered.forEach(emp => {
+                const item = document.createElement('div');
+                item.className = 'dropdown-item';
+                item.innerHTML = `
+                    <span><strong>${emp.id}.</strong> ${emp.name}</span>
+                    ${emp.dept ? `<span class="dropdown-dept">${emp.dept}</span>` : ''}
+                `;
+                item.onclick = () => {
+                    selectedEmployee = emp;
+                    searchInput.value = `${emp.id}. ${emp.name}`;
+                    dropdownMenu.classList.remove('open');
+                    updateEmpBadge();
+                };
+                dropdownMenu.appendChild(item);
+            });
         }
 
-        board.appendChild(el);
-      });
+        searchInput.addEventListener('focus', () => {
+            renderDropdownList(selectedEmployee ? '' : searchInput.value);
+            dropdownMenu.classList.add('open');
+        });
 
-      const openedCount = Object.keys(openedMap).length;
-      document.getElementById("statusBar").textContent =
-        `เปิดแล้ว ${openedCount} / ${deck.length} ป้าย (เหลือ ${deck.length - openedCount} ป้าย)`;
-    }
+        searchInput.addEventListener('input', () => {
+            selectedEmployee = null;
+            updateEmpBadge();
+            renderDropdownList(searchInput.value);
+            dropdownMenu.classList.add('open');
+        });
 
-    // ===============================
-    // 5. จัดการ Modal เลือกชื่อ
-    // ===============================
-    function openPickModal(cardNo) {
-      selectedCardNo = cardNo;
-      selectedEmployee = "";
-      document.getElementById("pickTitle").textContent = `เปิดป้ายหมายเลข ${cardNo}`;
-      document.getElementById("empSearch").value = "";
-      renderEmpList();
-      document.getElementById("pickModal").classList.add("show");
-    }
+        document.addEventListener('click', (e) => {
+            if (!dropdownWrapper.contains(e.target)) {
+                dropdownMenu.classList.remove('open');
+            }
+        });
 
-    function closePickModal() {
-      document.getElementById("pickModal").classList.remove("show");
-    }
+        // --- ส่วนเชื่อมต่อ Google Sheets ---
+        async function fetchEmployees() {
+            const badge = document.getElementById('empStatusBadge');
+            badge.className = 'emp-badge';
+            badge.innerText = '⏳ กำลังโหลดรายชื่อ...';
 
-    function renderEmpList() {
-      const kw = document.getElementById("empSearch").value.trim().toLowerCase();
-      const listEl = document.getElementById("empList");
-      listEl.innerHTML = "";
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=getEmployees`);
+                availableEmployees = await res.json();
+                selectedEmployee = null;
+                searchInput.value = '';
+                renderDropdownList('');
+                updateEmpBadge();
+            } catch (err) {
+                console.error(err);
+                badge.innerText = '⚠️ เชื่อมต่อ Sheets ไม่สำเร็จ (ตรวจสอบ URL)';
+            }
+        }
 
-      const filtered = employees.filter(name => name.toLowerCase().includes(kw));
-      filtered.forEach(name => {
-        const item = document.createElement("div");
-        item.className = "emp-item";
-        item.textContent = name;
-        item.onclick = () => {
-          selectedEmployee = name;
-          document.getElementById("empSearch").value = name;
+        function updateEmpBadge() {
+            const badge = document.getElementById('empStatusBadge');
+            if (selectedEmployee) {
+                badge.className = 'emp-badge ready';
+                badge.innerText = `✅ พร้อมเปิดป้าย: ${selectedEmployee.name}`;
+            } else {
+                badge.className = 'emp-badge';
+                badge.innerText = `🔒 กรุณาเลือกชื่อก่อนเปิดป้าย (เหลือ ${availableEmployees.length} คน)`;
+            }
+        }
+
+        async function sendPrizeToSheet(emp, prizeName) {
+            selectedEmployee = null;
+            searchInput.value = '';
+            
+            const badge = document.getElementById('empStatusBadge');
+            badge.className = 'emp-badge';
+            badge.innerText = `⏳ กำลังบันทึกผลของ ${emp.name}...`;
+
+            // ตัดชื่อพนักงานที่เปิดแล้วออกจากรายการทันที
+            availableEmployees = availableEmployees.filter(e => e.id !== emp.id);
+            renderDropdownList('');
+
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'claimPrize',
+                        empId: emp.id,
+                        empName: emp.name,
+                        prize: prizeName
+                    })
+                });
+            } catch (err) {
+                console.error('ส่งข้อมูลไม่สำเร็จ:', err);
+            }
+
+            updateEmpBadge();
+        }
+
+        // --- ส่วนระบบเกมเปิดป้าย ---
+        function safeGetItem(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function safeSetItem(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        function safeRemoveItem(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateFreshData(signature) {
+            // 1. สร้างรายการของรางวัลตามจำนวนจริง
+            let expandedPrizes = [];
+            PRIZE_LIST.forEach(item => {
+                for (let i = 0; i < item.count; i++) {
+                    expandedPrizes.push({ file: item.file, name: item.name });
+                }
+            });
+
+            // 2. ล็อคจับคู่ "รูปด้านหน้า (1-123)" กับ "ของรางวัลด้านหลัง" เป็นชุดเดียวกัน
+            const pairedCards = [];
+            for (let i = 0; i < TOTAL_CARDS; i++) {
+                pairedCards.push({
+                    front: i + 1,
+                    prize: expandedPrizes[i] || { file: '', name: 'ไม่พบรางวัล' }
+                });
+            }
+
+            // 3. สุ่มสลับตำแหน่งบนกระดาน (สลับไปพร้อมกันทั้งคู่ หน้ากับหลังจะไม่แยกจากกัน)
+            const shuffledPairs = shuffleArray(pairedCards);
+
+            frontOrder = shuffledPairs.map(item => item.front);
+            prizePool = shuffledPairs.map(item => item.prize);
+            openedCards = [];
+
+            safeSetItem('frontOrder_113', JSON.stringify(frontOrder));
+            safeSetItem('prizePool_113', JSON.stringify(prizePool));
+            safeSetItem('openedCards_113', JSON.stringify(openedCards));
+            safeSetItem('prizeSignature_113', signature);
+        }
+
+        function initGame() {
+            const currentPrizeSignature = JSON.stringify(PRIZE_LIST) + '_PAIRED_SHUFFLED';
+            const savedPrizeSignature = safeGetItem('prizeSignature_113');
+
+            try {
+                if (savedPrizeSignature !== currentPrizeSignature) {
+                    generateFreshData(currentPrizeSignature);
+                } else {
+                    const savedFront = safeGetItem('frontOrder_113');
+                    const savedPrizes = safeGetItem('prizePool_113');
+                    const savedOpened = safeGetItem('openedCards_113');
+
+                    if (savedFront && savedPrizes) {
+                        frontOrder = JSON.parse(savedFront);
+                        prizePool = JSON.parse(savedPrizes);
+                        openedCards = savedOpened ? JSON.parse(savedOpened) : [];
+                    } else {
+                        generateFreshData(currentPrizeSignature);
+                    }
+                }
+            } catch (e) {
+                generateFreshData(currentPrizeSignature);
+            }
+        }
+
+        // รีเซ็ตทั้งหน้าเว็บ GitHub และสั่งล้างคอลัมน์ D, E ใน Google Sheets พร้อมกัน (ต้องใส่รหัสผ่าน)
+        async function resetGame() {
+            const password = prompt('🔒 กรุณากรอกรหัสผ่านเพื่อเริ่มเกมใหม่และล้างข้อมูล:');
+            
+            if (password === null) return;
+
+            if (password !== '123') {
+                alert('❌ รหัสผ่านไม่ถูกต้อง! ไม่สามารถล้างข้อมูลได้');
+                return;
+            }
+
+            if (confirm('⚠️ ยืนยันการเริ่มเกมใหม่?\n\nระบบจะทำการ:\n1. สลับตำแหน่งการ์ดบนกระดานใหม่ (โดยรูปหน้ากับของรางวัลหลังยังล็อคคู่กันเหมือนเดิม)\n2. ล้างสถานะ "รับสิทธิ์แล้ว" และชื่อของรางวัลใน Google Sheets กลับเป็นค่าว่างทั้งหมด')) {
+                const badge = document.getElementById('empStatusBadge');
+                if (badge) {
+                    badge.className = 'emp-badge';
+                    badge.innerText = '⏳ กำลังล้างข้อมูลใน Google Sheets...';
+                }
+
+                try {
+                    await fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'resetAll' })
+                    });
+                } catch (err) {
+                    console.error('ล้างข้อมูลใน Sheets ไม่สำเร็จ:', err);
+                }
+
+                safeRemoveItem('frontOrder_113');
+                safeRemoveItem('prizePool_113');
+                safeRemoveItem('openedCards_113');
+                safeRemoveItem('prizeSignature_113');
+                
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playFlipSound() {
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        function loadImageWithFallback(folderPath, fileName, container, fallbackText, insertBeforeEl = null) {
+            const img = document.createElement('img');
+            img.loading = 'lazy';
+            img.src = `${folderPath}${fileName}.jpg`;
+            img.alt = fallbackText;
+
+            let attempts = 0;
+            const extensions = ['.JPG', '.png', '.PNG'];
+
+            img.onerror = function() {
+                if (attempts < extensions.length) {
+                    this.src = `${folderPath}${fileName}${extensions[attempts]}`;
+                    attempts++;
+                } else {
+                    this.remove();
+                }
+            };
+
+            if (insertBeforeEl) {
+                container.insertBefore(img, insertBeforeEl);
+            } else {
+                container.appendChild(img);
+            }
+        }
+
+        function loadBackPrizeImage(cardBack, prize, winnerName) {
+            if (cardBack.dataset.loaded === 'true') return;
+            cardBack.dataset.loaded = 'true';
+            
+            if (winnerName) {
+                const winBadge = document.createElement('div');
+                winBadge.className = 'winner-badge';
+                winBadge.innerText = `👤 ${winnerName}`;
+                cardBack.appendChild(winBadge);
+            }
+
+            const label = cardBack.querySelector('.prize-label');
+            loadImageWithFallback('', prize.file, cardBack, prize.name, label);
+        }
+
+        function openConfirmModal(cardElement, cardIndex, frontNum) {
+            if (!selectedEmployee) {
+                alert('⚠️ กรุณาเลือกชื่อพนักงานด้านบนก่อนกดเปิดป้ายครับ!');
+                searchInput.focus();
+                return;
+            }
+
+            pendingSelection = { cardElement, cardIndex, emp: selectedEmployee };
+            document.getElementById('modalEmpName').innerText = `ผู้เปิดป้าย: ${selectedEmployee.name}${selectedEmployee.dept ? ' (' + selectedEmployee.dept + ')' : ''}`;
+            
+            const previewContainer = document.getElementById('modalPreview');
+            previewContainer.innerText = `รูปที่ ${frontNum}`;
+            const frontFileName = '0' + String(frontNum).padStart(2, '0');
+            loadImageWithFallback('', frontFileName, previewContainer, `รูปที่ ${frontNum}`);
+            
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            pendingSelection = null;
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+
+        document.getElementById('confirmSelectBtn').onclick = function() {
+            if (pendingSelection) {
+                const { cardElement, cardIndex, emp } = pendingSelection;
+                const cardBack = cardElement.querySelector('.card-back');
+                const prize = prizePool[cardIndex] || { file: '', name: 'ไม่พบรางวัล' };
+                
+                loadBackPrizeImage(cardBack, prize, emp.name);
+                playFlipSound();
+                cardElement.classList.add('flipped', 'disabled');
+                
+                openedCards.push({ index: cardIndex, winner: emp.name });
+                safeSetItem('openedCards_113', JSON.stringify(openedCards));
+                updateStatusBar();
+
+                sendPrizeToSheet(emp, prize.name);
+                
+                closeConfirmModal();
+            }
         };
-        listEl.appendChild(item);
-      });
-    }
 
-    function confirmOpenCard() {
-      const nameInput = document.getElementById("empSearch").value.trim();
-      const finalName = selectedEmployee || nameInput;
-      if (!finalName) {
-        alert("กรุณาเลือกหรือพิมพ์ชื่อพนักงานก่อนเปิดป้าย");
-        return;
-      }
+        document.getElementById('confirmModal').onclick = function(e) {
+            if (e.target === this) {
+                closeConfirmModal();
+            }
+        };
 
-      openedMap[selectedCardNo] = finalName;
-      saveState();
-      closePickModal();
-      renderBoard();
-    }
-
-    // ===============================
-    // 6. รีเซ็ต & สุ่มใหม่
-    // ===============================
-    function shuffleAndResetWithConfirm() {
-      const pass = prompt("กรอกรหัสผ่านเพื่อรีเซ็ตและสุ่มของรางวัลใหม่ทั้งหมด:");
-      if (pass !== RESET_PASSWORD) {
-        if (pass !== null) alert("รหัสผ่านไม่ถูกต้อง");
-        return;
-      }
-      deck = createShuffledDeck();
-      openedMap = {};
-      saveState();
-      renderBoard();
-    }
-
-    // ปุ่มช่วยเช็กว่าสุ่มคละจริงไหม (เปิดดูชั่วคราว)
-    function openAllPreview() {
-      const pass = prompt("กรอกรหัสผ่านเพื่อเปิดดูตัวอย่างทั้งหมด:");
-      if (pass !== RESET_PASSWORD) return;
-      deck.forEach(c => {
-        if (!openedMap[c.cardNo]) openedMap[c.cardNo] = "ตัวอย่าง";
-      });
-      renderBoard();
-    }
-
-    // โหลดรายชื่อจาก Google Sheets (ถ้าใส่ GAS_URL ไว้)
-    async function loadEmployeesFromGAS() {
-      if (!GAS_URL) return;
-      try {
-        const res = await fetch(GAS_URL);
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          employees = data.map(item => typeof item === "string" ? item : item.name || String(item));
+        function updateStatusBar() {
+            const statusEl = document.getElementById('statusBar');
+            if (statusEl) {
+                statusEl.innerText = `เปิดไปแล้ว ${openedCards.length} / ${TOTAL_CARDS} ป้าย`;
+            }
         }
-      } catch (err) {
-        console.warn("โหลดรายชื่อจาก GAS ไม่สำเร็จ:", err);
-      }
-    }
 
-    // เริ่มทำงาน
-    loadState();
-    renderBoard();
-    loadEmployeesFromGAS();
-  </script>
+        function createBoard() {
+            const container = document.getElementById('gridContainer');
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < TOTAL_CARDS; i++) {
+                const frontNum = frontOrder[i];
+                const prize = prizePool[i] || { file: '', name: 'ไม่พบรางวัล' };
+                
+                const openedObj = openedCards.find(item => (typeof item === 'object' ? item.index === i : item === i));
+                const isOpened = Boolean(openedObj);
+                const winnerName = (openedObj && typeof openedObj === 'object') ? openedObj.winner : '';
+
+                const card = document.createElement('div');
+                card.className = isOpened ? 'card flipped disabled' : 'card';
+
+                card.onclick = function() {
+                    if (!card.classList.contains('flipped')) {
+                        openConfirmModal(card, i, frontNum);
+                    }
+                };
+
+                const cardInner = document.createElement('div');
+                cardInner.className = 'card-inner';
+
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-front';
+                cardFront.innerText = `${frontNum}`;
+                const frontFileName = '0' + String(frontNum).padStart(2, '0');
+                loadImageWithFallback('', frontFileName, cardFront, `รูปที่ ${frontNum}`);
+
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                
+                const label = document.createElement('div');
+                label.className = 'prize-label';
+                label.innerText = prize.name;
+                cardBack.appendChild(label);
+
+                if (isOpened) {
+                    loadBackPrizeImage(cardBack, prize, winnerName);
+                }
+
+                cardInner.appendChild(cardFront);
+                cardInner.appendChild(cardBack);
+                card.appendChild(cardInner);
+                fragment.appendChild(card);
+            }
+
+            container.innerHTML = '';
+            container.appendChild(fragment);
+            updateStatusBar();
+        }
+
+        initGame();
+        createBoard();
+        fetchEmployees();
+    </script>
 </body>
 </html>
